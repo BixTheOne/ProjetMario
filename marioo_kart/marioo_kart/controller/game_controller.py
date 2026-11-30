@@ -48,7 +48,13 @@ class GameController:
         elif state == GameState.RULES:
             if key == pygame.K_ESCAPE:
                 self.model.state = GameState.MENU
+        elif state == GameState.PAUSE:
+            self.handle_pause_key(key)
         elif state == GameState.RACING:
+            #on test d'abord si le jeu est en état de pause, si oui on gère le menu pause, sinon on gère les touches de course
+            if key == pygame.K_ESCAPE:
+                self.model.mettre_en_pause()
+                return
             if key == pygame.K_RETURN:
                 voiture = self.model.car
             elif key == pygame.K_SPACE:
@@ -88,6 +94,36 @@ class GameController:
         elif key == pygame.K_ESCAPE:
             self.quit()
 
+    def handle_pause_key(self, key: int) -> None:
+        """Gère les touches du menu de pause : navigation, validation et reprise.
+
+        Args:
+            key (int): La touche pressée.
+        Returns:
+            None
+        """
+        m = self.model
+        nb_options = len(m.pause_options)
+
+        if key == pygame.K_UP:
+            m.pause_selection = (m.pause_selection - 1) % nb_options
+        elif key == pygame.K_DOWN:
+            m.pause_selection = (m.pause_selection + 1) % nb_options
+        elif key == pygame.K_ESCAPE:
+            m.reprendre_jeu()   # Échap une deuxième fois : on reprend directement
+        elif key == pygame.K_RETURN:
+            choix = m.pause_options[m.pause_selection]
+            if choix == "REPRENDRE":
+                m.reprendre_jeu()
+                
+            elif choix == "RECOMMENCER":
+                m.load_circuit()
+                m.state = GameState.RACING
+            elif choix == "MENU PRINCIPAL":
+                m.menu_selection = 0
+                m.state = GameState.MENU
+            elif choix == "QUITTER":
+                self.quit()
     def update(self) -> None:
         if self.model.state != GameState.RACING:
             return

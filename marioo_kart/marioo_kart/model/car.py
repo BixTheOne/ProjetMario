@@ -25,9 +25,9 @@ DRIFT_FACTEUR_GRIP = 0.2     # part du grip conservée pendant un dérapage
 FROTTEMENT = 0.1             # intensité du ralentissement quand on n'accélère pas
 #constantes d'objets
 BOOOST_CHAMPIGNON = 1.4           # bonus de vitesse du champignon
-GLISSADE_BANANE = 1.5                 # facteur de glissade d'une voiture sur une banane
+GLISSADE_BANANE = 0.75                # facteur de glissade d'une voiture sur une banane
 ROTATION_BANANE = math.radians(12)  
-DUREE_BOMBE = 1.5                   # durée de la bombe en secondes
+DUREE_BOMBE = 1.5                 # durée de la bombe en secondes
 # rotation de la voiture sur une banane (12 degrés par frame en rad)
 
 
@@ -58,9 +58,10 @@ class Car:
         self.en_aspiration: bool = False   # True si la voiture suit une autre de près
 
         #objet actif : champignon, banane, etc.
-        self.champignon: bool = False  # True si la voiture est boostée par un champignon
-        self.banane: bool = False      # True si la voiture est sur une banane
-        self.bombe: bool = False       # True si la voiture est sur une bombe
+        # float mais quand valeur à 0, l'objet n'est pas actif, sinon c'est le temps de fin d'effet, maais nécessaire en float pour le menu pause où on rajoute le temps de la pause à la valeur de fin d'effet
+        self.champignon: float = 0.0  
+        self.banane: float = 0.0
+        self.bombe: float = 0.0
 
 
         self.sprite = self.build_sprite()

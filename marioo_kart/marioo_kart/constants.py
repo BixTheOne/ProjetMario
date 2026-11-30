@@ -23,6 +23,7 @@ class GameState:
     CAR_SELECT = "car_selection"
     TRACK_SELECT = "track_selection"
     RULES = "rules"
+    PAUSE = "pause"
 
 
 # --- Couleurs UI ---

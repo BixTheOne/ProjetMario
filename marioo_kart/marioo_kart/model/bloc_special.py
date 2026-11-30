@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 import math
 import time
+from model.car import DUREE_BOMBE
 
 class BlocSpecial(ABC):
     """Classe abstraite représentant un bloc spécial dans le circuit. (effectué avant l'information que les classes 
@@ -175,4 +176,5 @@ class CarapaceBleue(Objet):
         if adversaire in model.temps_etoiles:
             print(f"{adversaire.stats.name} est protégée par son étoile !")
         else:
+            adversaire.bombe_explose(DUREE_BOMBE)
             print(f"{adversaire.stats.name} est touchée par la carapace bleue !")

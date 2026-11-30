@@ -2,7 +2,7 @@ from unittest import case
 
 from constants import GameState, GRID_ROWS, GRID_COLS, COLLISION_REBOND
 from model.collision import CollisionManager
-from model.car import Car, CARS, ROTATION_BANANE, DUREE_BOMBE
+from model.car import Car, CARS, GLISSADE_BANANE, DUREE_BOMBE
 from model.circuit import Circuit
 from model.road_tile import RoadTile
 from model.terrain import Road, Herbe, Terre, Glace, Vide   
@@ -50,7 +50,10 @@ class GameModel:
         self.collisions = CollisionManager(COLLISION_REBOND)
         self.menu_options = ["JOUER", "RÈGLES", "QUITTER"]
         self.menu_selection = 0  # index du bouton sélectionné dans le menu
-
+        #menu pause pendant la course
+        self.pause_options = ["REPRENDRE", "RECOMMENCER", "MENU PRINCIPAL", "QUITTER"]
+        self.pause_selection = 0  # index du bouton sélectionné dans le menu pause
+        self.debut_pause = 0  # instant où le joueur a mis le jeu en pause
         #choix de la voiture et du circuit
         self.choix_voiture = {1: 0, 2: 1}         # indice dans CARS pour chaque joueur
         self.joueur_pret = {1: False, 2: False}   # True quand le joueur a validé
@@ -92,6 +95,12 @@ class GameModel:
 
         self.terrain_precedent = None
 
+        # Une nouvelle course repart sans objets posés ni étoiles actives
+        self.bananes = []
+        self.bombes = []
+        self.temps_bombes = {}
+        self.temps_etoiles = {}
+
         # Création des voitures choisies
         self.spawn_car()
 
@@ -120,6 +129,50 @@ class GameModel:
         self.objets_voitures = {self.car : None, self.car2 : None}
         self.sur_cadeau ={self.car : False, self.car2 : False}
 
+    #-----------------------------------------------------------------------------------------------------------------------------------------------
+    "Menu pause pendant le jeu"
+    def mettre_en_pause(self) -> None:
+        """Met le jeu en pause et mémorise l'instant de la pause."""
+        self.state = GameState.PAUSE
+        self.pause_selection = 0
+        self.debut_pause = time.monotonic()
+
+    def reprendre_jeu(self) -> None:
+        """Reprend le jeu après une pause."""
+        duree_pause = time.monotonic() - self.debut_pause
+
+        #effet en cours sur le circuit (objets déposés, boosts, etc.), ces effets doivent se stopper et reprendre après la pause
+        for voiture in [self.car, self.car2]:
+            if voiture.champignon:
+                voiture.champignon += duree_pause
+            if voiture.bombe:
+                voiture.bombe += duree_pause  
+            "à revoir si on veut que l'aspiration continue après la pause"
+            #if voiture.en_aspiration:
+                #voiture.temps_aspiration += duree_pause
+            "à revoir si on veut que le drift continue après la pause"
+            #if voiture.drift_debut is not None:
+                #voiture.drift_debut += duree_pause
+            if voiture.banane:
+                voiture.banane += duree_pause
+
+        for voiture in self.temps_etoiles:
+            self.temps_etoiles[voiture] += duree_pause
+        #effets sur les bombes déposées
+        for bombe in self.bombes:
+            self.temps_bombes[bombe] += duree_pause
+        for voiture in self.temps_etoiles:
+            self.temps_etoiles[voiture] += duree_pause
+
+        #on remet l'état du jeu à RACING pour reprendre la course
+        self.state = GameState.RACING
+
+
+
+
+
+
+    #-----------------------------------------------------------------------------------------------------------------------------------------------
     def update(self) -> None:
         """Met à jour l'état du jeu, y compris la position de la voiture et les interactions avec le circuit.
             Les caractéristiques du terrain sont affichées si la voiture rentre sur un revêtement différent
@@ -171,10 +224,8 @@ class GameModel:
             est_sur_boost = (case.col, case.row) in self.circuit.boosts
 
             if est_sur_boost and not self.sur_boost[voiture]:
-                voiture.speed = min(voiture.speed + 3, voiture.stats.max_speed)
-                print(f"Boost activé ! Vitesse : {voiture.speed}")
-
-            self.sur_boost[voiture] = est_sur_boost
+                voiture.effet_champignon(poussee=1.0, duree=1.0)
+                print(f"Boost activé pour {voiture.stats.name} !")
 
             # Détection du passage sur un bloc cadeau
             est_sur_cadeau = False
@@ -263,7 +314,7 @@ class GameModel:
                     if voiture in self.temps_etoiles:
                         print(f"{voiture.stats.name} a touché une banane avec invincibilité")
                     else:
-                        voiture.banane_glisser(ROTATION_BANANE)
+                        voiture.banane_glisser(GLISSADE_BANANE)
                         print(f"{voiture.stats.name} glisse sur une banane !")
     #méthode vérification passage sur bombe
 

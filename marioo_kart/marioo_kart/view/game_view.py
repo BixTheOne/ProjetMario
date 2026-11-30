@@ -41,6 +41,9 @@ class GameView:
             self.draw_rules()
         elif model.state == GameState.RACING:
             self._draw_racing(model)
+        elif model.state == GameState.PAUSE:
+            self._draw_racing(model)
+            self._draw_pause(model)
         pygame.display.flip()
 
     def _draw_menu(self, model: GameModel) -> None:
@@ -61,7 +64,40 @@ class GameView:
             text_surf = self.font.render(
                 label, True, COLOR_ACCENT if selectionne else COLOR_TEXT)
             self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
+    
+    def _draw_pause(self, model: GameModel) -> None:
+        """Affiche le menu de pause par-dessus la course, avec un voile sombre.
 
+        Args:
+            model (GameModel): Le modèle du jeu (options et sélection du menu de pause).
+        Returns:
+            None
+        """
+        # Voile noir semi-transparent qui assombrit la course en fond
+        voile = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SRCALPHA)
+        voile.fill((0, 0, 0, 160))
+        self.screen.blit(voile, (0, 0))
+
+        cx = WINDOW_WIDTH // 2
+
+        # Titre
+        self._texte_centre("PAUSE", self.font_titre, COLOR_ACCENT, cx, 180)
+
+        # Boutons, dans le même style que le menu principal
+        for i, label in enumerate(model.pause_options):
+            selectionne = (i == model.pause_selection)
+            y = 300 + i * 80
+            rect = pygame.Rect(cx - 160, y - 25, 320, 50)
+
+            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
+            pygame.draw.rect(self.screen,
+                             COLOR_ACCENT if selectionne else COLOR_PANEL_BORDER,
+                             rect, 2, border_radius=8)
+
+            texte = self.font.render(label, True, COLOR_ACCENT if selectionne else COLOR_TEXT)
+            self.screen.blit(texte, texte.get_rect(center=rect.center))
+
+    
     def _draw_racing(self, model: GameModel) -> None:
 
         """Affiche le circuit avec les différents objets, les points de passage et les 2 voitures.
