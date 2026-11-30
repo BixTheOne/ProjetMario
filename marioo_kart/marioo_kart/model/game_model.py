@@ -2,7 +2,7 @@ from unittest import case
 
 from constants import GameState, GRID_ROWS, GRID_COLS, COLLISION_REBOND
 from model.collision import CollisionManager
-from model.car import Car, CARS
+from model.car import Car, CARS, ROTATION_BANANE, DUREE_BOMBE
 from model.circuit import Circuit
 from model.road_tile import RoadTile
 from model.terrain import Road, Herbe, Terre, Glace, Vide   
@@ -263,8 +263,8 @@ class GameModel:
                     if voiture in self.temps_etoiles:
                         print(f"{voiture.stats.name} a touché une banane avec invincibilité")
                     else:
-                        print(f"{voiture.stats.name} a touché une banane sans invincibilité")
-
+                        voiture.banane_glisser(ROTATION_BANANE)
+                        print(f"{voiture.stats.name} glisse sur une banane !")
     #méthode vérification passage sur bombe
 
     def verifier_collision_bombes(self):
@@ -300,6 +300,7 @@ class GameModel:
                         if voiture in self.temps_etoiles:
                             print(f"{voiture.stats.name} est protégée par son étoile !")
                         else:
+                            voiture.bombe_explose(DUREE_BOMBE)
                             print(f"{voiture.stats.name} est touchée par l'explosion !")
 
                 self.bombes.remove((x,y))

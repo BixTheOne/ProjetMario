@@ -26,7 +26,9 @@ FROTTEMENT = 0.1             # intensité du ralentissement quand on n'accélèr
 #constantes d'objets
 BOOOST_CHAMPIGNON = 1.4           # bonus de vitesse du champignon
 GLISSADE_BANANE = 1.5                 # facteur de glissade d'une voiture sur une banane
-ROTATION_BANANE = math.radians(12)  # rotation de la voiture sur une banane
+ROTATION_BANANE = math.radians(12)  
+DUREE_BOMBE = 1.5                   # durée de la bombe en secondes
+# rotation de la voiture sur une banane (12 degrés par frame en rad)
 
 
 class Car:
@@ -58,7 +60,7 @@ class Car:
         #objet actif : champignon, banane, etc.
         self.champignon: bool = False  # True si la voiture est boostée par un champignon
         self.banane: bool = False      # True si la voiture est sur une banane
-
+        self.bombe: bool = False       # True si la voiture est sur une bombe
 
 
         self.sprite = self.build_sprite()
@@ -79,6 +81,14 @@ class Car:
         """
         Mets a jour la position de la voiture en fonction du terrain et de ses actions.
         """
+        # Voiture immobilisée par une bombe : elle ne bouge pas du tout
+        if self.bombe_actif():
+            self.vx = 0.0
+            self.vy = 0.0
+            self.speed = 0.0
+            self.accelerated = 0.0
+            self.steering = 0.0
+            return
         # Gestion de la glissade sur une banane
         if self.banane_actif():
             self.accelerated = 0
@@ -175,7 +185,7 @@ class Car:
         Args:
             duree (float): Durée de la glissade en secondes.
         """
-        self.fin_glissade = time.monotonic() + duree
+        self.banane = time.monotonic() + duree
         self.vx *= 0.6
         self.vy *= 0.6
 
@@ -186,6 +196,25 @@ class Car:
             bool: True si la voiture glisse sur une banane, False sinon.
         """
         return self.banane and time.monotonic() < self.banane
+
+    def bombe_explose(self, duree: float) -> None:
+        """Applique un effet de bombe à la voiture pendant une durée donnée.
+        
+        Args:
+            duree (float): Durée de l'effet de la bombe en secondes.
+        """
+        self.bombe = time.monotonic() + duree
+        self.vx *= 0.5
+        self.vy *= 0.5
+
+    def bombe_actif(self) -> bool:
+        """Vérifie si la voiture est actuellement affectée par une bombe.
+        
+        Returns:
+            bool: True si la voiture est affectée par une bombe, False sinon.
+        """
+        return self.bombe and time.monotonic() < self.bombe
+    
 #---------------------------------------------------------------------------------------------------------
     def build_sprite(self) -> pygame.Surface:
         """Dessine la voiture vue de dessus, l'avant tourné vers la droite,

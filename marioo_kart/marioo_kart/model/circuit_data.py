@@ -65,4 +65,30 @@ CIRCUITS = [
         "arrivee": [(8, 9), (8, 10)],
         "departs": {1: (6, 9), 2: (6, 10)},
     },
+    {
+        "nom": "Épingle",
+        "plan": [
+            "VVVVVVVVVVVVVVVV",
+            "VRRRRRRVVRRRRRRV",
+            "VRRRRRRVVRRRRRRV",
+            "VRRVVTTVVTTVVRRV",
+            "VRRVVTTVVTTVVRRV",
+            "VRRVVTTGGTTVVRRV",
+            "VRRVVGGGGGGVVRRV",
+            "VRRVVGGGGGGVVRRV",
+            "VRRVVVVVVVVVVRRV",
+            "VRRRRRRRRRRRRRRV",
+            "VRRRRRRRRRRRRRRV",
+            "VVVVVVVVVVVVVVVV",
+        ],
+        "checkpoints": [
+            {"cases": [(13, 5), (14, 5)], "reapparition": (13, 5)},   # côté droit
+            {"cases": [(7, 6), (7, 7)],   "reapparition": (7, 6)},    # fond de l'épingle (glace)
+            {"cases": [(1, 5), (2, 5)],   "reapparition": (1, 5)},    # côté gauche
+        ],
+        "boosts": [(8, 9), (8, 10)],                                 # milieu de la ligne droite du bas
+        "blocs_objets": [(13, 8), (14, 8), (5, 2), (6, 2)],
+        "arrivee": [(3, 9), (3, 10)],
+        "departs": {1: (2, 9), 2: (2, 10)},
+    },
 ]
