@@ -151,9 +151,6 @@ class GameModel:
                 voiture.champignon += duree_pause
             if voiture.bombe:
                 voiture.bombe += duree_pause  
-            "à revoir si on veut que l'aspiration continue après la pause"
-            #if voiture.en_aspiration:
-                #voiture.temps_aspiration += duree_pause
             "à revoir si on veut que le drift continue après la pause"
             #if voiture.drift_debut is not None:
                 #voiture.drift_debut += duree_pause
@@ -228,7 +225,7 @@ class GameModel:
             est_sur_boost = (case.col, case.row) in self.circuit.boosts
 
             if est_sur_boost and not self.sur_boost[voiture]:
-                voiture.effet_champignon(poussee=1.0, duree=1.0)
+                voiture.effet_champignon(poussee=1.0, duree=0.40)
                 print(f"Boost activé pour {voiture.stats.name} !")
 
             # Détection du passage sur un bloc cadeau

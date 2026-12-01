@@ -2,7 +2,7 @@ import math
 
 
 class Hitbox:
-    """Hitbox rectangulaire orientée, rattachée à une voiture.
+    """Hitbox rectangulaire, rattachée à une voiture.
 
     Le rectangle tourne avec la voiture. Son centre est décalé le long
     de l'axe avant/arrière : décalage positif = devant, négatif = derrière.

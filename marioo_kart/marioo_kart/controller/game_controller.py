@@ -12,6 +12,8 @@ from model.bloc_special import Banane,Bombe,Etoile,CarapaceBleue
 
 class GameController:
     
+
+    
     """Gère la boucle de jeu, les événements clavier et le passage d'un état à l'autre.
 
     À chaque frame, le contrôleur lit les événements pygame, met à jour le

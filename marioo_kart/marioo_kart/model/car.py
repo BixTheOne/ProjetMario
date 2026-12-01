@@ -26,17 +26,26 @@ FROTTEMENT = 0.1             # intensité du ralentissement quand on n'accélèr
 #constantes d'objets
 BOOOST_CHAMPIGNON = 1.4           # bonus de vitesse du champignon
 GLISSADE_BANANE = 0.75                # facteur de glissade d'une voiture sur une banane
-ROTATION_BANANE = math.radians(12)  
+ROTATION_BANANE = math.radians(12)  # rotation de la voiture sur une banane (12 degrés par frame en rad)
 DUREE_BOMBE = 1.5                 # durée de la bombe en secondes
-# rotation de la voiture sur une banane (12 degrés par frame en rad)
+
 
 
 class Car:
-    
-
+    """Classe représentant une voiture dans le jeu piloté par le joueur. Elle contient toutes les données nécessaires pour gérer la physique, les collisions, les objets et l'affichage de la voiture.
+    """
+    "Attributs : stats (CarStats) : statistiques de la voiture, couleur, vitesse max, accélération, etc. "
     def __init__(self, stats: CarStats, start_col: int, start_row: int, couleur: tuple[int, int, int] | None = None):
+        """Crée un véhicule à l'arrêt, au centre de sa case de départ.
 
-        self.stats = stats
+        Args:
+            stats (CarStats): Caractéristiques du véhicule choisi.
+            start_col (int): Colonne de la case de départ.
+            start_row (int): Ligne de la case de départ.
+            couleur (tuple[int, int, int] | None): Couleur du joueur. Si None,
+                la couleur par défaut du véhicule (stats.color) est utilisée.
+        """
+        self.stats = stats #statistiques de la voiture : nom, couleur, vitesse max, accélération, etc.
         # Couleur du joueur si elle est fournie, sinon la couleur du véhicule
         self.couleur = couleur if couleur is not None else stats.color
         #données de position et de mouvement qui évolue
@@ -67,15 +76,19 @@ class Car:
         self.sprite = self.build_sprite()
 
     def accelerate(self) -> None:
+        """Accélère la voiture en augmentant sa vitesse dans la direction de son orientation."""
         self.accelerated = 1
 
-    def brake(self) -> None:
+    def brake(self) -> None: 
+        """Freine la voiture en diminuant sa vitesse dans la direction opposée à son orientation."""
         self.accelerated = -1
 
     def turn_left(self) -> None:
+        """Fait tourner la voiture vers la gauche en modifiant l'angle de braquage."""
         self.steering = -1
 
     def turn_right(self) -> None:
+        """Fait tourner la voiture vers la droite en modifiant l'angle de braquage."""
         self.steering = 1
 
     def update_position(self, terrain) -> None:
@@ -242,7 +255,8 @@ class Car:
         r, g, b = self.couleur
         return (max(0, r - ecart), max(0, g - ecart), max(0, b - ecart))
     
-    def dessin_phares(self, surf, longueur, largeur) -> None:    
+    def dessin_phares(self, surf, longueur, largeur) -> None:  
+        """Dessine les phares de la voiture sur le sprite, en fonction de sa forme."""
         # Deux phares jaunes sur le bord avant 
         rayon = max(2, largeur // 7)
         x_phares = longueur - rayon - 1
@@ -250,6 +264,7 @@ class Car:
         pygame.draw.circle(surf, (255, 230, 120), (x_phares, largeur - rayon - 2), rayon)   # phare droit
 
     def dessiner_Sport(self, surf, longueur, largeur) -> None:
+        """Voiture de sport vue de dessus : carrosserie, bande blanche, aileron, pare-brise et phares."""
         pygame.draw.rect(surf, self.couleur, (0, 0, longueur, largeur), border_radius=5)
 
         # Bande blanche au centre, sur toute la longueur
@@ -321,6 +336,7 @@ class Car:
         self.dessin_phares(surf, longueur, largeur)
 
     def dessiner_camion(self, surf, longueur, largeur) -> None:
+        """Camion vu de dessus : cabine à l'avant et remorque à l'arrière."""
         # Dessin d'un camion vu de dessus, l'avant tourné vers la droite
         pygame.draw.rect(surf, self.couleur, (0, 0, longueur, largeur), border_radius=3)
 
@@ -384,8 +400,7 @@ class Car:
     
         
     def dessiner_police(self, surf, longueur, largeur, phase: int = 0) -> None:
-        """Voiture de police : carrosserie, bandes bleues, vitres et gyrophare.
-        phase 0 : rouge allumé, bleu éteint ; phase 1 : l'inverse."""
+        """Voiture de police vue de dessus"""
         cy = largeur // 2
         vitre = (30, 30, 40)
         bleu_bande = (20, 60, 200)
@@ -417,6 +432,7 @@ class Car:
         self.dessin_phares(surf, longueur, largeur)
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
+        """Renvoie le sprite de la voiture tourné dans la direction de son orientation, ainsi que son rectangle de collision."""
         #heading est en radian, pygame.transform.rotate prend un angle en degré donc conversion
         angle_degrees = math.degrees(self.heading)
         rotated = pygame.transform.rotate(self.sprite, -angle_degrees)
