@@ -389,7 +389,7 @@ class GameView:
             y += 32
 
         y = titre("Objets", x, y + 20)
-        for nom, texte in [("Champignon", "Champignon : vitesse +2"),
+        for nom, texte in [("Champignon", "Champignon : vitesse max augmenté pendant 1.4s "),
                            ("Banane", "Banane : posée derrière, fait déraper"),
                            ("Bombe", "Bombe : explose après 3 s ou au contact"),
                            ("Etoile", "Étoile : invincible pendant 10 s"),
