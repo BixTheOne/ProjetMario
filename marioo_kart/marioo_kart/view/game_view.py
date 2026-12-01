@@ -227,6 +227,9 @@ class GameView:
         self.screen.blit(texte_cadeau_j1,(10,10))
         self.screen.blit(texte_cadeau_j2,(10,40))
 
+        #Affichage temps restant utilisation étoile si actif
+        self.draw_compte_rebours_etoile(model)
+
 
         #affichage sens circulation
 
@@ -436,3 +439,15 @@ class GameView:
         x = self.screen.get_width() // 2
         y = self.screen.get_height() // 2
         self._texte_centre(texte,self.font_compte_rebours,couleur,x,y)
+
+    def draw_compte_rebours_etoile(self,model):
+        """Affiche le temps de l'invicibilite restant de l'étoile pour le joueur qui l'utilise.
+            Args:
+                model (GameModel): Le modèle du jeu contenant les étoiles actives et leurs instants d'expiration.
+        """
+        for voiture,y in [(model.car, 10), (model.car2, 40)]:
+            if voiture in model.temps_etoiles:
+                temps_restant = model.temps_etoiles[voiture] - time.monotonic()
+                if temps_restant > 0:
+                    texte = self.font.render(f"Étoile : {temps_restant:.1f}s", True, (255, 220, 0))
+                    self.screen.blit(texte, (300, y))
