@@ -11,6 +11,27 @@ from model.bloc_special import Banane,Bombe,Etoile,CarapaceBleue
 
 
 class GameController:
+    
+    """Gère la boucle de jeu, les événements clavier et le passage d'un état à l'autre.
+
+    À chaque frame, le contrôleur lit les événements pygame, met à jour le
+    modèle, puis demande à la vue de dessiner l'écran. Les touches sont
+    traitées selon l'état courant du jeu : MENU, RULES, CAR_SELECT,
+    TRACK_SELECT, RACING ou PAUSE.
+
+    Pendant la course :
+        - Joueur 1 : Entrée pour utiliser son objet.
+        - Joueur 2 : Espace pour utiliser son objet.
+        - Échap : met le jeu en pause.
+
+    Attributes:
+        screen (pygame.Surface): La fenêtre d'affichage.
+        clock (pygame.time.Clock): L'horloge qui limite le jeu à FPS images par seconde.
+        model (GameModel): L'état du jeu (voitures, circuit, menus, objets).
+        view (GameView): Le rendu graphique du modèle.
+        input_handler (InputHandler): Lit les commandes de conduite des deux joueurs.
+        running (bool): Reste à True tant que la boucle principale tourne.
+    """
 
     def __init__(self):
         self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
@@ -21,6 +42,7 @@ class GameController:
         self.running = True
 
     def run(self) -> None:
+        """Boucle principale du jeu : gestion des événements, mise à jour et rendu."""
         while self.running:
             self.handle_events()
             self.update()
@@ -28,6 +50,7 @@ class GameController:
             self.clock.tick(FPS)
 
     def handle_events(self) -> None:
+        """Lit les événements pygame et les traite selon l'état du jeu."""
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.quit()
@@ -36,7 +59,7 @@ class GameController:
                 self.handle_keydown(event.key)
 
     def handle_keydown(self, key: int) -> None:
-
+        """Traite une touche pressée selon l'état du jeu."""
         state = self.model.state
 
         if state == GameState.MENU:
@@ -76,6 +99,7 @@ class GameController:
                 print("Cette voiture ne possède pas de cadeau")
 
     def handle_menu_key(self, key: int) -> None:
+        """Gère les touches du menu principal : navigation, validation et sortie."""
         nb_options = len(self.model.menu_options)
 
         if key == pygame.K_UP:
@@ -125,6 +149,7 @@ class GameController:
             elif choix == "QUITTER":
                 self.quit()
     def update(self) -> None:
+        """Met à jour le modèle du jeu selon les entrées des joueurs."""
         if self.model.state != GameState.RACING:
             return
         self.apply_input(self.model.car, self.input_handler.get_inputs(1))
@@ -132,6 +157,7 @@ class GameController:
         self.model.update()
 
     def apply_input(self, car, player_input) -> None:
+        """Applique les commandes d'un joueur à sa voiture."""
         if player_input['accelerate']:
             car.accelerate()
         if player_input['brake']:
@@ -142,14 +168,17 @@ class GameController:
             car.turn_right()
 
     def render(self) -> None:
+        """Demande à la vue de dessiner l'état actuel du modèle."""
         self.view.draw(self.model)
 
     def quit(self) -> None:
+        """Quitte le jeu proprement en arrêtant la boucle principale et en fermant pygame."""
         self.running = False
         pygame.quit()
         sys.exit()
 
     def handle_car_select_key(self, key: int) -> None:
+        """Gère les touches de sélection des voitures pour les deux joueurs."""
         m = self.model
         # Joueur 1 : flèches gauche/droite pour choisir, Entrée pour valider
         if key == pygame.K_LEFT:
@@ -175,6 +204,7 @@ class GameController:
 
 
     def handle_track_select_key(self, key: int) -> None:
+        """Gère les touches de sélection du circuit pour les deux joueurs."""
         m = self.model
         if key in (pygame.K_LEFT, pygame.K_q):
             m.changer_circuit(-1)
