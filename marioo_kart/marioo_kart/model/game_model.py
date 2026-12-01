@@ -32,6 +32,7 @@ class GameModel:
         bombes (list): Liste des bombes déposées sur la psite
         temps_bombes (dict): Associe à chaque bombe son instant de dépôt
         temps_etoile(dict): Associe chaque voiture à la fin de son invincibilité
+        debut_compte_a_rebours (float|None): Instant du début du compte à rebours 
         """
 
     def __init__(self):
@@ -59,6 +60,7 @@ class GameModel:
         self.joueur_pret = {1: False, 2: False}   # True quand le joueur a validé
         self.choix_circuit = 0         
                     # indice dans CIRCUITS
+        self.debut_compte_a_rebours = None
     def load_circuit(self) -> None:
         """Crée le circuit choisi, ses checkpoints, boosts/blocs cadeaux, arrivée et départs,
         puis les deux voitures choisies.
@@ -113,6 +115,8 @@ class GameModel:
 
         # Mémorise si chaque voiture est déjà sur un boost
         self.sur_boost = {self.car: False, self.car2: False}
+
+        self.debut_compte_a_rebours = time.monotonic()  # instant du début du compte à rebours
 
     def spawn_car(self) -> None:
 
@@ -298,7 +302,7 @@ class GameModel:
 
     #méthode vérification passage sur banane
 
-    def verifier_collisions_bananes(self):
+    def verifier_collisions_bananes(self)-> None:
         """Détecte la collision entre une voiture et bananes déposées.
         Banane disparaît si la voiture passe suffisamment près."""
 
@@ -316,9 +320,10 @@ class GameModel:
                     else:
                         voiture.banane_glisser(GLISSADE_BANANE)
                         print(f"{voiture.stats.name} glisse sur une banane !")
+
     #méthode vérification passage sur bombe
 
-    def verifier_collision_bombes(self):
+    def verifier_collision_bombes(self)-> None:
         """Détecte l'explosion d'une bombe.
         Une bombe explose après 3 secondes ou lorsque qu'une voiture passe à moins de 20 pixels.
         Toutes les voitures situées dans un rayon de 80 pixels seront touchées par l'explosion.
@@ -357,7 +362,7 @@ class GameModel:
                 self.bombes.remove((x,y))
                 del self.temps_bombes[(x,y)]
 
-    def verifier_etoiles(self):
+    def verifier_etoiles(self)-> None:
         """Désactive l'invicibilité des voitures après 10 secondes."""
 
         for voiture in list(self.temps_etoiles):
@@ -365,4 +370,15 @@ class GameModel:
                 del self.temps_etoiles[voiture]
                 print("L'invincibilité de la voiture est terminée")
                  
-    
+    def compte_rebours_actif(self)->bool:
+        """Vérifie si le compte à rebours est actif.
+        
+        Returns:
+            bool: True si les 3 secondes ne sont pas ecoulées sinon False.
+        """
+
+        if self.debut_compte_a_rebours is None:
+            return False
+
+        temps_ecoule = time.monotonic() - self.debut_compte_a_rebours
+        return temps_ecoule < 3

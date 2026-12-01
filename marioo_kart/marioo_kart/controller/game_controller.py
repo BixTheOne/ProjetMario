@@ -74,6 +74,9 @@ class GameController:
         elif state == GameState.PAUSE:
             self.handle_pause_key(key)
         elif state == GameState.RACING:
+            if self.model.compte_rebours_actif():
+                return  # Ignore les touches pendant le compte à rebours
+            
             #on test d'abord si le jeu est en état de pause, si oui on gère le menu pause, sinon on gère les touches de course
             if key == pygame.K_ESCAPE:
                 self.model.mettre_en_pause()
@@ -149,8 +152,12 @@ class GameController:
             elif choix == "QUITTER":
                 self.quit()
     def update(self) -> None:
-        """Met à jour le modèle du jeu selon les entrées des joueurs."""
+        """Met à jour le modèle du jeu selon les entrées des joueurs.
+        Bloque les déplacements pendant le compte à rebours de départ.
+        """
         if self.model.state != GameState.RACING:
+            return
+        if self.model.compte_rebours_actif(): #compte à rebours encore actif
             return
         self.apply_input(self.model.car, self.input_handler.get_inputs(1))
         self.apply_input(self.model.car2, self.input_handler.get_inputs(2))

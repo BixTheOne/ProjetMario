@@ -1,4 +1,5 @@
 import pygame
+import time
 from constants import (
     COULEURS_JOUEURS, WINDOW_WIDTH, WINDOW_HEIGHT, TILE_SIZE,
     COLOR_BG, COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER, COULEURS_JOUEURS,
@@ -15,6 +16,7 @@ class GameView:
         self.font = pygame.font.SysFont("Arial", 24)
         self.font_titre = pygame.font.SysFont("Arial", 40, bold=True)
         self.font_petite = pygame.font.SysFont("Arial", 18)
+        self.font_compte_rebours = pygame.font.SysFont("Arial", 100, bold=True)
 
         # Aperçu agrandi de chaque voiture, calculé une seule fois
         self.apercus = {}
@@ -255,6 +257,8 @@ class GameView:
 
             self.screen.blit(message,(x,y))
 
+        self.draw_compte_rebours(model) #Affiche le compte à rebours si actif
+
 
     def _texte_centre(self, texte: str, police, couleur, x: int, y: int) -> None:
         """Affiche un texte centré sur la position (x, y)."""
@@ -405,3 +409,30 @@ class GameView:
 
         self._texte_centre("Échap : retour au menu", self.font_petite, COLOR_PANEL_BORDER,
                            cx, WINDOW_HEIGHT - 25)
+
+    def draw_compte_rebours(self, model) -> None:
+        """Affiche le compte à rebours au centre de l'écran.
+        
+        Args:
+            model (GameModel): Le modèle du jeu contenant l'instant du départ du compte à rebours.
+        """
+
+        if model.debut_compte_a_rebours is None:
+            return  #
+        
+        temps_ecoule = time.monotonic() - model.debut_compte_a_rebours
+
+        if temps_ecoule < 3:
+            texte = str(3 - int(temps_ecoule))  #affiche 3 2 ou 1
+            couleur = (255, 220, 0)
+
+        elif temps_ecoule < 4:
+            texte = "GO !"
+            couleur = (0, 255, 0)
+
+        else:
+            return #départ lancé
+
+        x = self.screen.get_width() // 2
+        y = self.screen.get_height() // 2
+        self._texte_centre(texte,self.font_compte_rebours,couleur,x,y)
