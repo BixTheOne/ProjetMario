@@ -11,6 +11,7 @@ from model.bloc_special import Banane,Bombe,Etoile,CarapaceBleue
 
 
 class GameController:
+    
 
     def __init__(self):
         self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
