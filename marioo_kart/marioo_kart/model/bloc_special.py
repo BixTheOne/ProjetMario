@@ -77,7 +77,9 @@ class Objet:
         """Définit l'utilisation de l'objet par une voiture.
         
         Args :
-            voiture(Car) : voiture qui utilise l'objet"""
+            voiture(Car) : voiture qui utilise l'objet
+            model (GameModel) : Modèle du jeu
+        """
 
         pass
 

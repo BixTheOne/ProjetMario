@@ -25,7 +25,12 @@ class InputHandler:
         self.mappings = MAPPINGS
 
     def get_inputs(self, player_id: int) -> dict:
-        """Récupère les entrées du joueur spécifié."""
+        """Récupère les entrées du joueur spécifié.
+        Args:
+            player_id (int): L'identifiant du joueur.
+        Returns:
+            dict: Un dictionnaire contenant les entrées du joueur.
+        """
         keys = pygame.key.get_pressed()
         mapping = self.mappings[player_id]
         p = {action: False for action in mapping.values()}

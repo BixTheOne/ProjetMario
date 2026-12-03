@@ -10,11 +10,24 @@ from model.car import Car, CARS
 from model.circuit_data import CIRCUITS
 from model.terrain import Road, Herbe, Terre, Glace, Vide
 class GameView:
-    """Classe responsable de l'affichage du jeu à l'écran. 
+    """
+    Classe responsable de l'affichage du jeu, y compris le menu, la sélection des voitures, la sélection des circuits, les règles et la course elle-même.
+    Elle utilise pygame pour dessiner les éléments graphiques sur l'écran.
+    Attributes:
+        screen (pygame.Surface): La surface d'affichage du jeu.
+        font (pygame.font.Font): Police pour le texte standard.
+        font_titre (pygame.font.Font): Police pour les titres.
+        font_petite (pygame.font.Font): Police pour le texte plus petit.
+        font_compte_rebours (pygame.font.Font): Police pour le compte à rebours.
+        apercus (dict): Dictionnaire contenant les aperçus agrandis des voitures pour chaque joueur.
+        couleurs_plan (dict): Dictionnaire associant chaque lettre du plan à une couleur de terrain.
     """
 
     def __init__(self, screen: pygame.Surface):
-        """Initialise la vue du jeu avec la surface d'affichage et les polices de texte."""
+        """Initialise la vue du jeu avec la surface d'affichage et les polices de texte.
+        Args:
+            screen (pygame.Surface): La surface sur laquelle le jeu sera dessiné.
+        """
         self.screen = screen
         self.font = pygame.font.SysFont("Arial", 24)
         self.font_titre = pygame.font.SysFont("Arial", 40, bold=True)
@@ -35,7 +48,10 @@ class GameView:
 
 
     def draw(self, model: GameModel) -> None:
-        """Dessine l'état actuel du jeu sur l'écran."""
+        """Dessine l'état actuel du jeu sur l'écran.
+        Args:
+            model (GameModel): Le modèle du jeu contenant l'état actuel.
+        """
         self.screen.fill(COLOR_BG)
         if model.state == GameState.MENU:
             self._draw_menu(model)
@@ -53,7 +69,10 @@ class GameView:
         pygame.display.flip()
 
     def _draw_menu(self, model: GameModel) -> None:
-        """Affiche le menu principal avec les options disponibles."""
+        """Affiche le menu principal avec les options disponibles.
+        Args:
+            model (GameModel): Le modèle du jeu contenant l'état actuel.
+        """
         cx = WINDOW_WIDTH // 2
 
         title_surf = self.font.render(
@@ -74,11 +93,8 @@ class GameView:
     
     def _draw_pause(self, model: GameModel) -> None:
         """Affiche le menu de pause par-dessus la course, avec un voile sombre.
-
         Args:
             model (GameModel): Le modèle du jeu (options et sélection du menu de pause).
-        Returns:
-            None
         """
         # Voile noir semi-transparent qui assombrit la course en fond
         voile = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SRCALPHA)
@@ -110,8 +126,6 @@ class GameView:
         """Affiche le circuit avec les différents objets, les points de passage et les 2 voitures.
         Args:
             model (GameModel): Le modèle du jeu contenant l'état actuel.
-        Returns:
-            None
         """
         if model.circuit is None:
             return
@@ -269,14 +283,23 @@ class GameView:
 
 
     def _texte_centre(self, texte: str, police, couleur, x: int, y: int) -> None:
-        """Affiche un texte centré sur la position (x, y)."""
-        """Affiche un texte centré sur la position (x, y)."""
+        """Affiche un texte centré sur la position (x, y).
+        Args:
+            texte (str): Le texte à afficher.
+            police (pygame.font.Font): La police à utiliser.
+            couleur (tuple): La couleur du texte.
+            x (int): La position x du centre du texte.
+            y (int): La position y du centre du texte.
+        """
         surface = police.render(texte, True, couleur)
         self.screen.blit(surface, surface.get_rect(center=(x, y)))
 
     def draw_car_select(self, model: GameModel) -> None:
         
-        """Affiche l'écran de choix des voitures, une colonne par joueur."""
+        """Affiche l'écran de choix des voitures, une colonne par joueur.
+        Args:
+            model (GameModel): Le modèle du jeu contenant l'état actuel.
+        """
         cx = WINDOW_WIDTH // 2
         self._texte_centre("Choix des voitures", self.font_titre, COLOR_ACCENT, cx, 60)
 
@@ -317,7 +340,9 @@ class GameView:
                            cx, WINDOW_HEIGHT - 25)
 
     def draw_track_select(self, model: GameModel) -> None:
-        """Affiche l'écran de choix du circuit avec une mini-carte du plan."""
+        """Affiche l'écran de choix du circuit avec une mini-carte du plan.
+        Args:
+            model (GameModel): Le modèle du jeu contenant l'état actuel."""
         cx = WINDOW_WIDTH // 2
         infos = CIRCUITS[model.choix_circuit]
         self._texte_centre("Choix du circuit", self.font_titre, COLOR_ACCENT, cx, 60)
@@ -354,11 +379,25 @@ class GameView:
         icone = 24
         couleur_route = Road().color
 
-        def titre(texte, x, y):
+        def titre(texte, x, y) -> int:
+            """Affiche un titre en couleur d'accent et retourne la position y pour le texte suivant.
+            Args:
+                texte (str): Le texte du titre.
+                x (int): La position x du titre.
+                y (int): La position y du titre.
+            Returns:
+                int: La position y pour le texte suivant."""
             self.screen.blit(self.font.render(texte, True, COLOR_ACCENT), (x, y))
             return y + 36
 
-        def ligne(texte, x, y):
+        def ligne(texte, x, y) -> int:
+            """Affiche une ligne de texte et retourne la position y pour le texte suivant.
+            Args:
+                texte (str): Le texte à afficher.
+                x (int): La position x du texte.
+                y (int): La position y du texte.
+            Returns:
+                int: La position y pour le texte suivant."""
             self.screen.blit(self.font_petite.render(texte, True, COLOR_TEXT), (x, y))
 
         x = 40

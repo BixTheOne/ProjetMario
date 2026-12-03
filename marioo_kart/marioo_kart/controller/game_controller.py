@@ -61,7 +61,11 @@ class GameController:
                 self.handle_keydown(event.key)
 
     def handle_keydown(self, key: int) -> None:
-        """Traite une touche pressée selon l'état du jeu."""
+        """
+        Traite une touche pressée selon l'état du jeu.
+            Args:
+                key (int): La touche pressée.
+        """
         state = self.model.state
 
         if state == GameState.MENU:
@@ -104,7 +108,11 @@ class GameController:
                 print("Cette voiture ne possède pas de cadeau")
 
     def handle_menu_key(self, key: int) -> None:
-        """Gère les touches du menu principal : navigation, validation et sortie."""
+        """
+        Gère les touches du menu principal : navigation, validation et sortie.
+        Args:
+            key (int): La touche pressée.
+        """
         nb_options = len(self.model.menu_options)
 
         if key == pygame.K_UP:
@@ -128,8 +136,6 @@ class GameController:
 
         Args:
             key (int): La touche pressée.
-        Returns:
-            None
         """
         m = self.model
         nb_options = len(m.pause_options)
@@ -166,7 +172,11 @@ class GameController:
         self.model.update()
 
     def apply_input(self, car, player_input) -> None:
-        """Applique les commandes d'un joueur à sa voiture."""
+        """Applique les commandes d'un joueur à sa voiture.
+        Args:
+            car: La voiture à laquelle appliquer les commandes.
+            player_input (dict): Les commandes du joueur.
+        """
         if player_input['accelerate']:
             car.accelerate()
         if player_input['brake']:
@@ -187,7 +197,10 @@ class GameController:
         sys.exit()
 
     def handle_car_select_key(self, key: int) -> None:
-        """Gère les touches de sélection des voitures pour les deux joueurs."""
+        """Gère les touches de sélection des voitures pour les deux joueurs.
+        Args:
+            key (int): La touche pressée.
+        """
         m = self.model
         # Joueur 1 : flèches gauche/droite pour choisir, Entrée pour valider
         if key == pygame.K_LEFT:
@@ -213,7 +226,10 @@ class GameController:
 
 
     def handle_track_select_key(self, key: int) -> None:
-        """Gère les touches de sélection du circuit pour les deux joueurs."""
+        """Gère les touches de sélection du circuit pour les deux joueurs.
+            Args:
+            key (int): La touche pressée.
+        """
         m = self.model
         if key in (pygame.K_LEFT, pygame.K_q):
             m.changer_circuit(-1)

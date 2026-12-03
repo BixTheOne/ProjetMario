@@ -9,7 +9,14 @@ class Terrain:
     """
 
     def __init__(self, name: str, traction: float, grip : float,  friction: float, color : tuple[int, int, int]):
-        """Initialisation des caractéristiques du revêtement"""
+        """Initialisation des caractéristiques du revêtement
+        Args:
+            name (str): nom du revêtement
+            traction (float): coefficient de traction du revêtement
+            grip (float): coefficient de grip du revêtement
+            friction (float): coefficient de friction du revêtement
+            color (tuple[int, int, int]): couleur du revêtement (R, G, B)
+        """
         self.name = name
         self.traction = traction
         self.grip = grip

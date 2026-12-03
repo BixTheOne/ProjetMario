@@ -32,9 +32,28 @@ DUREE_BOMBE = 1.5                 # durée de la bombe en secondes
 
 
 class Car:
-    """Classe représentant une voiture dans le jeu piloté par le joueur. Elle contient toutes les données nécessaires pour gérer la physique, les collisions, les objets et l'affichage de la voiture.
     """
-    "Attributs : stats (CarStats) : statistiques de la voiture, couleur, vitesse max, accélération, etc. "
+    Classe représentant une voiture dans le jeu piloté par le joueur.
+    Elle contient toutes les données nécessaires pour gérer la physique, les collisions, les objets et l'affichage de la voiture.
+    Attributes:
+        stats (CarStats): Les caractéristiques de la voiture.
+        couleur (tuple[int, int, int]): La couleur de la voiture.
+        speed (float): La vitesse actuelle de la voiture.
+        accelerated (float): L'accélération actuelle de la voiture.
+        heading (float): L'orientation actuelle de la voiture en radians.
+        drifting (bool): Indique si la voiture est en train de déraper.
+        steering (float): L'angle de braquage actuel de la voiture.
+        vx (float): La composante x de la vitesse réelle de la voiture.
+        vy (float): La composante y de la vitesse réelle de la voiture.
+        x (float): La position x actuelle de la voiture sur le circuit.
+        y (float): La position y actuelle de la voiture sur le circuit.
+        hitbox (Hitbox): La hitbox pour les collisions avec d'autres voitures.
+        zone_aspiration (Hitbox): La zone d'aspiration derrière la voiture.
+        en_aspiration (bool): Indique si la voiture est actuellement en aspiration derrière une autre voiture.
+        champignon (float): Temps restant pour l'effet du champignon, 0 si inactif.
+        banane (float): Temps restant pour l'effet de glissade sur une banane, 0 si inactif.
+        bombe (float): Temps restant pour l'effet d'une bombe, 0 si inactif.
+    """
     def __init__(self, stats: CarStats, start_col: int, start_row: int, couleur: tuple[int, int, int] | None = None):
         """Crée un véhicule à l'arrêt, au centre de sa case de départ.
 
@@ -94,6 +113,8 @@ class Car:
     def update_position(self, terrain) -> None:
         """
         Mets a jour la position de la voiture en fonction du terrain et de ses actions.
+        Args:
+            terrain: Le terrain sur lequel la voiture se déplace, utilisé pour ajuster la traction et le frottement.
         """
         # Voiture immobilisée par une bombe : elle ne bouge pas du tout
         if self.bombe_actif():
@@ -232,7 +253,9 @@ class Car:
 #---------------------------------------------------------------------------------------------------------
     def build_sprite(self) -> pygame.Surface:
         """Dessine la voiture vue de dessus, l'avant tourné vers la droite,
-        avec un dessin différent selon la voiture que le joueur a choisi."""
+        avec un dessin différent selon la voiture que le joueur a choisi.
+        Returns:
+            pygame.Surface: La surface pygame représentant la voiture."""
         longueur = CAR_HEIGHT   # axe avant/arrière (horizontal sur le sprite)
         largeur = CAR_WIDTH     # axe gauche/droite (vertical sur le sprite)
         surf = pygame.Surface((longueur, largeur), pygame.SRCALPHA)
@@ -251,12 +274,22 @@ class Car:
         return surf
 
     def couleur_foncee(self, ecart: int = 70) -> tuple[int, int, int]:
-        """Renvoie une version plus foncée de la couleur de la voiture."""
+        """Renvoie une version plus foncée de la couleur de la voiture.
+        Args:
+            ecart (int): L'écart de luminosité pour rendre la couleur plus foncée.
+        Returns:
+            tuple[int, int, int]: La couleur plus foncée.
+        """
         r, g, b = self.couleur
         return (max(0, r - ecart), max(0, g - ecart), max(0, b - ecart))
     
     def dessin_phares(self, surf, longueur, largeur) -> None:  
-        """Dessine les phares de la voiture sur le sprite, en fonction de sa forme."""
+        """Dessine les phares de la voiture sur le sprite, en fonction de sa forme.
+        Args:
+            surf (pygame.Surface): La surface sur laquelle dessiner.
+            longueur (int): La longueur du sprite.
+            largeur (int): La largeur du sprite.
+        """
         # Deux phares jaunes sur le bord avant 
         rayon = max(2, largeur // 7)
         x_phares = longueur - rayon - 1
@@ -264,7 +297,12 @@ class Car:
         pygame.draw.circle(surf, (255, 230, 120), (x_phares, largeur - rayon - 2), rayon)   # phare droit
 
     def dessiner_Sport(self, surf, longueur, largeur) -> None:
-        """Voiture de sport vue de dessus : carrosserie, bande blanche, aileron, pare-brise et phares."""
+        """Voiture de sport vue de dessus : carrosserie, bande blanche, aileron, pare-brise et phares.
+        Args:
+            surf (pygame.Surface): La surface sur laquelle dessiner.
+            longueur (int): La longueur du sprite.
+            largeur (int): La largeur du sprite.
+        """
         pygame.draw.rect(surf, self.couleur, (0, 0, longueur, largeur), border_radius=5)
 
         # Bande blanche au centre, sur toute la longueur
@@ -285,7 +323,12 @@ class Car:
         self.dessin_phares(surf, longueur, largeur)
 
     def dessiner_moto(self, surf, longueur, largeur) -> None:
-        """Moto vue de dessus : deux roues, réservoir, selle, guidon et pilote casqué."""
+        """Moto vue de dessus : deux roues, réservoir, selle, guidon et pilote casqué.
+        Args:
+            surf (pygame.Surface): La surface sur laquelle dessiner.
+            longueur (int): La longueur du sprite.
+            largeur (int): La largeur du sprite.
+        """
         cy = largeur // 2                       # axe central de la moto
         epaisseur_roue = max(3, largeur // 4)
         longueur_roue = int(longueur * 0.22)
@@ -336,7 +379,12 @@ class Car:
         self.dessin_phares(surf, longueur, largeur)
 
     def dessiner_camion(self, surf, longueur, largeur) -> None:
-        """Camion vu de dessus : cabine à l'avant et remorque à l'arrière."""
+        """Camion vu de dessus : cabine à l'avant et remorque à l'arrière.
+        Args:
+            surf (pygame.Surface): La surface sur laquelle dessiner.
+            longueur (int): La longueur du sprite.
+            largeur (int): La largeur du sprite.
+        """
         # Dessin d'un camion vu de dessus, l'avant tourné vers la droite
         pygame.draw.rect(surf, self.couleur, (0, 0, longueur, largeur), border_radius=3)
 
@@ -353,7 +401,12 @@ class Car:
         self.dessin_phares(surf, longueur, largeur)
 
     def dessiner_formule(self, surf, longueur, largeur) -> None:
-        """Formule 1 vue de dessus"""
+        """Formule 1 vue de dessus
+        Args:
+            surf (pygame.Surface): La surface sur laquelle dessiner.
+            longueur (int): La longueur du sprite.
+            largeur (int): La largeur du sprite.
+        """
         cy = largeur // 2
         noir = (20, 20, 20)
         blanc = (240, 240, 240)
@@ -400,7 +453,13 @@ class Car:
     
         
     def dessiner_police(self, surf, longueur, largeur, phase: int = 0) -> None:
-        """Voiture de police vue de dessus"""
+        """Voiture de police vue de dessus
+        Args:
+            surf (pygame.Surface): La surface sur laquelle dessiner.
+            longueur (int): La longueur du sprite.
+            largeur (int): La largeur du sprite.
+            phase (int): La phase de la voiture de police (0 pour rouge, 1 pour bleu).
+        """
         cy = largeur // 2
         vitre = (30, 30, 40)
         bleu_bande = (20, 60, 200)
@@ -432,7 +491,10 @@ class Car:
         self.dessin_phares(surf, longueur, largeur)
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
-        """Renvoie le sprite de la voiture tourné dans la direction de son orientation, ainsi que son rectangle de collision."""
+        """Renvoie le sprite de la voiture tourné dans la direction de son orientation, ainsi que son rectangle de collision.
+        Returns:
+            tuple[pygame.Surface, pygame.Rect]: Le sprite tourné et son rectangle de collision.
+        """
         #heading est en radian, pygame.transform.rotate prend un angle en degré donc conversion
         angle_degrees = math.degrees(self.heading)
         rotated = pygame.transform.rotate(self.sprite, -angle_degrees)

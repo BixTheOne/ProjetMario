@@ -20,24 +20,34 @@ class GameModel:
 
     """Modèle du jeu pour gérer l'état et les interactions.
     Attributes:
-        state (GameState): L'état actuel du jeu (MENU, RACING, etc.).
-        circuit (Circuit | None): Le circuit actuel du jeu.
-        car (Car | None): La voiture du joueur.
-        car2 (Car | None): La deuxième voiture du joueur.
-        terrain_precedent (str|None): Nom du dernier revêtement de la voiture.
-        objets_voitures (dict): Associe chaque voiture à son cadeau.
-                        None signifie qu'elle ne possède aucun cadeau.
-        sur_cadeau (dict): Indique si chaque voiture se trouve sur un cadeau
-        bananes (list): Liste des bananes déposées sur la piste
-        bombes (list): Liste des bombes déposées sur la psite
-        temps_bombes (dict): Associe à chaque bombe son instant de dépôt
-        temps_etoile(dict): Associe chaque voiture à la fin de son invincibilité
-        debut_compte_a_rebours (float|None): Instant du début du compte à rebours 
+        state (str): État actuel du jeu (menu, course, pause, etc.).
+        circuit (Circuit | None): Circuit actuel du jeu.
+        car (Car | None): Voiture du joueur 1.
+        car2 (Car | None): Voiture du joueur 2.
+        coordinateur (RaceCoordinator | None): Coordinateur de la course pour gérer les checkpoints et l'arrivée.
+        terrain_precedent (str | None): Nom du terrain précédent pour détecter les changements
+        objets_voitures (dict[Car, Objet | None]): Objets possédés par chaque voiture.
+        sur_cadeau (dict[Car, bool]): Indique si chaque voiture est actuellement sur un bloc cadeau.
+        bananes (list[tuple[int, int]]): Liste des positions des bananes déposées sur le circuit.
+        bombes (list[tuple[int, int]]): Liste des positions des bombes déposées sur le circuit.
+        temps_bombes (dict[tuple[int, int], float]): Temps de dépôt des bombes pour gérer leur explosion.
+        temps_etoiles (dict[Car, float]): Temps de fin d'invincibilité pour chaque voiture.
+        collisions (CollisionManager): Gestionnaire de collisions entre voitures.
+        menu_options (list[str]): Options du menu principal.
+        menu_selection (int): Index de l'option sélectionnée dans le menu principal.
+        pause_options (list[str]): Options du menu de pause.
+        pause_selection (int): Index de l'option sélectionnée dans le menu de pause.
+        debut_pause (float): Instant où le joueur a mis le jeu en pause.
+        choix_voiture (dict[int, int]): Indices des voitures choisies par chaque joueur.
+        joueur_pret (dict[int, bool]): Indique si chaque joueur a validé sa voiture.
+        choix_circuit (int): Indice du circuit choisi.
+        debut_compte_a_rebours (float | None): Instant du début du compte à rebours avant le départ de la course.        
         """
         
 
     def __init__(self):
-        """Initialise le modèle du jeu avec l'état initial et les paramètres par défaut."""
+        """Initialise le modèle du jeu avec l'état initial et les paramètres par défaut.
+        """
         self.state: str = GameState.MENU
         self.circuit: Circuit | None = None
         self.car: Car | None = None
@@ -66,9 +76,6 @@ class GameModel:
     def load_circuit(self) -> None:
         """Crée le circuit choisi, ses checkpoints, boosts/blocs cadeaux, arrivée et départs,
         puis les deux voitures choisies.
-
-        Returns:
-            None
         """
         infos = CIRCUITS[self.choix_circuit]
         terrains = {"R": Road, "H": Herbe, "T": Terre, "G": Glace, "V": Vide}
@@ -182,8 +189,6 @@ class GameModel:
             ou affiche un message si la voiture est en dehors du circuit (uniquement pour le joueur 1) 
             Affichage de message pour les différents objets rencontrés (boosts/cadeaux) ainsi que leur activation 
             par un des joueurs.          
-            Returns: 
-                None
             """
         if self.state != GameState.RACING or self.circuit is None:
             return
@@ -284,19 +289,31 @@ class GameModel:
         self.joueur_pret = {1: False, 2: False}
 
     def changer_voiture(self, joueur: int, direction: int) -> None:
-        """Passe à la voiture suivante (+1) ou précédente (-1), en boucle."""
+        """Passe à la voiture suivante (+1) ou précédente (-1), en boucle.
+        Args:
+            joueur (int): Numéro du joueur (1 ou 2).
+            direction (int): Direction du changement (1 pour suivante, -1 pour précédente)."""
         if self.joueur_pret[joueur]:
             return  # un joueur qui a validé ne peut plus changer
         self.choix_voiture[joueur] = (self.choix_voiture[joueur] + direction) % len(CARS)
 
     def valider_voiture(self, joueur: int) -> None:
-        """Valide la voiture choisie par le joueur."""
+        """Valide la voiture choisie par le joueur.
+        Args:
+            joueur (int): Numéro du joueur (1 ou 2)."""
         self.joueur_pret[joueur] = True
 
     def tous_prets(self) -> bool:
+        """Vérifie si les deux joueurs ont validé leur voiture.
+        Returns:
+            bool: True si les deux joueurs sont prêts, sinon False.
+        """
         return all(self.joueur_pret.values())
 
     def changer_circuit(self, direction: int) -> None:
+        """Passe au circuit suivant (+1) ou précédent (-1), en boucle.
+        Args:
+            direction (int): Direction du changement (1 pour suivant, -1 pour précédent)."""
         self.choix_circuit = (self.choix_circuit + direction) % len(CIRCUITS)
 
     #méthode vérification passage sur banane

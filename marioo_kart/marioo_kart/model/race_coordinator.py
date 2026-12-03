@@ -136,6 +136,3 @@ class RaceCoordinator:
                 print(f"La voiture {voiture} a terminé ses 3 tours !")
 
         return True
-
-
-        
