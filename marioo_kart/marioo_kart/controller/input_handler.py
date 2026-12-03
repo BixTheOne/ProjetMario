@@ -18,11 +18,14 @@ MAPPINGS = {
 
 
 class InputHandler:
+    """Classe pour gérer les entrées des joueurs."""
 
     def __init__(self):
+        """Initialise le gestionnaire d'entrées avec les mappings par défaut."""
         self.mappings = MAPPINGS
 
     def get_inputs(self, player_id: int) -> dict:
+        """Récupère les entrées du joueur spécifié."""
         keys = pygame.key.get_pressed()
         mapping = self.mappings[player_id]
         p = {action: False for action in mapping.values()}

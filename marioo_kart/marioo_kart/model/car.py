@@ -152,7 +152,7 @@ class Car:
         elif self.drifting and demande < terrain.grip * DRIFT_SEUIL_SORTIE:
             self.drifting = False
 
-        #Vitesse latérale : le grip "mange" le glissement
+        #Vitesse latérale : le grip mange le glissement
         if self.drifting:
             v_lat *= (1 - terrain.grip * DRIFT_FACTEUR_GRIP)
         else:

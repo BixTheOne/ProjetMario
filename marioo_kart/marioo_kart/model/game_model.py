@@ -34,8 +34,10 @@ class GameModel:
         temps_etoile(dict): Associe chaque voiture à la fin de son invincibilité
         debut_compte_a_rebours (float|None): Instant du début du compte à rebours 
         """
+        
 
     def __init__(self):
+        """Initialise le modèle du jeu avec l'état initial et les paramètres par défaut."""
         self.state: str = GameState.MENU
         self.circuit: Circuit | None = None
         self.car: Car | None = None
@@ -225,7 +227,7 @@ class GameModel:
             est_sur_boost = (case.col, case.row) in self.circuit.boosts
 
             if est_sur_boost and not self.sur_boost[voiture]:
-                voiture.effet_champignon(poussee=1.0, duree=0.40)
+                voiture.effet_champignon(poussee=1.0, duree=0.8)
                 print(f"Boost activé pour {voiture.stats.name} !")
 
             # Détection du passage sur un bloc cadeau

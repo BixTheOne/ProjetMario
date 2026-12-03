@@ -18,6 +18,7 @@ DEBUG_HITBOXES = True           # affiche les zones d'aspiration
 ASPIRATION_BONUS = 1.25        # vitesse max x1.25 quand on suit une voiture
 
 class GameState:
+    """État du jeu, utilisé pour gérer les différentes phases de l'application."""
     MENU = "menu"
     RACING = "racing"
     CAR_SELECT = "car_selection"

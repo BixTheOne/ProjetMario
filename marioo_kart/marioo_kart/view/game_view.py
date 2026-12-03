@@ -10,8 +10,11 @@ from model.car import Car, CARS
 from model.circuit_data import CIRCUITS
 from model.terrain import Road, Herbe, Terre, Glace, Vide
 class GameView:
+    """Classe responsable de l'affichage du jeu à l'écran. 
+    """
 
     def __init__(self, screen: pygame.Surface):
+        """Initialise la vue du jeu avec la surface d'affichage et les polices de texte."""
         self.screen = screen
         self.font = pygame.font.SysFont("Arial", 24)
         self.font_titre = pygame.font.SysFont("Arial", 40, bold=True)
@@ -32,6 +35,7 @@ class GameView:
 
 
     def draw(self, model: GameModel) -> None:
+        """Dessine l'état actuel du jeu sur l'écran."""
         self.screen.fill(COLOR_BG)
         if model.state == GameState.MENU:
             self._draw_menu(model)
@@ -49,6 +53,7 @@ class GameView:
         pygame.display.flip()
 
     def _draw_menu(self, model: GameModel) -> None:
+        """Affiche le menu principal avec les options disponibles."""
         cx = WINDOW_WIDTH // 2
 
         title_surf = self.font.render(
@@ -265,10 +270,12 @@ class GameView:
 
     def _texte_centre(self, texte: str, police, couleur, x: int, y: int) -> None:
         """Affiche un texte centré sur la position (x, y)."""
+        """Affiche un texte centré sur la position (x, y)."""
         surface = police.render(texte, True, couleur)
         self.screen.blit(surface, surface.get_rect(center=(x, y)))
 
     def draw_car_select(self, model: GameModel) -> None:
+        
         """Affiche l'écran de choix des voitures, une colonne par joueur."""
         cx = WINDOW_WIDTH // 2
         self._texte_centre("Choix des voitures", self.font_titre, COLOR_ACCENT, cx, 60)
